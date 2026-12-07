@@ -15,7 +15,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 WEIGHT = 'vgg16_bn-6c64b313.pth'
-DATASETS = ('Wheat500', 'Rice1700')
+DATASETS = ('Wheat500', 'Rice1700', 'Wheat1799')
 MODELS = ('pet', 'sahcc', 'cgtipnet', 'p2rloss', 'p2pnet', 'cltr')
 POINT_UPSTREAM = {
     'p2pnet': ('CrowdCounting-P2PNet', '5c91a81ca062b1c7fd3db3ad1c55b1c21f0a7455', 'models/p2pnet.py'),

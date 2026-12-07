@@ -1,13 +1,13 @@
-"""Create lightweight Wheat500/Rice1700 views from existing RiceW3999 splits."""
+"""Create lightweight Wheat500/Rice1700/Wheat1799 views from existing RiceW3999 splits."""
 import argparse
 from pathlib import Path
 
 from batch_train import ROOT, dataset_splits
 
-SOURCES = {'Wheat500': ('wheat500__', 500), 'Rice1700': ('ricetip__', 1700)}
+SOURCES = {'Wheat500': ('wheat500__', 500), 'Rice1700': ('ricetip__', 1700), 'Wheat1799': ('wheat1799__', 1799)}
 
 
-def prepare(source, output):
+def prepare(source, output, datasets=None):
     source, output = source.resolve(), output.resolve()
     dataset_splits(source)
     splits = {
@@ -17,6 +17,8 @@ def prepare(source, output):
     }
     plans = {}
     for name, (prefix, expected) in SOURCES.items():
+        if datasets is not None and name not in datasets:
+            continue
         target = output/name
         if target.exists() or target.is_symlink():
             raise FileExistsError(f'Already exists: {target}; existing datasets are not overwritten')
@@ -40,8 +42,9 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source', type=Path, required=True)
     p.add_argument('--output', type=Path, default=ROOT/'data')
+    p.add_argument('--datasets', nargs='+', choices=tuple(SOURCES), default=tuple(SOURCES))
     a = p.parse_args()
     try:
-        prepare(a.source, a.output)
+        prepare(a.source, a.output, a.datasets)
     except (OSError, ValueError) as e:
         p.exit(1, f'{e}\n')
